@@ -75,7 +75,7 @@ public class AirMiles implements SistemaAirMiles {
        else if (millasTotales>=50000){
         return "Oro";
        }
-       else if (millasTotales>10000){
+       else if (millasTotales>=10000){
         return "Plata";
        }
        else{
@@ -114,7 +114,7 @@ public class AirMiles implements SistemaAirMiles {
         if (promocion.tope()!=0){
             // Verifica si no aplica. En el caso de que se pase se aplica, 
             // pero después se borra para siempre
-            if (promocion.acumulado()+ganancia > promocion.tope()){
+            if (promocion.acumulado()+ganancia >= promocion.tope()){
                 finalizarPromocion(nombrePromo);
             }
             else{
