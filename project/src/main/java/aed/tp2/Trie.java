@@ -1,82 +1,140 @@
 package aed.tp2;
 
-// [      .....   256]
+//TODO: revisar que sea correcta la sintaxis de "implements"
+//TODO: revisar código interno para nombrar variables _variable variable_
 
-
-
-// - Te doy una palabra "Casa"
-
-// - Creas el nodo raíz.
-
-// - Los nodos tienen un atributo privado que es un arreglo de 256 valores vacio
-
-
-// (insertar)
-
-// - Recorro la palabra con un loop
-
-// (Primer loop)
-
-// - Lleno el arreglo del nodo raiz en la el espacio  "(int) chrAt("C")" con otro nodo
-
-// - Siguiente iteración desde el nodo de la letra C del primer nivel lleno el valor "(int) chrAt("A")"  con otro nodo
-
-// - Para cada iteración busca su integer
-
-
-public class Trie <K, V> implements Diccionario<K, V>{
-    // podemos poner implements Diccionario<String, V> tambien
-    // nombrePromo→Promocion
+public class Trie <T> implements Diccionario<String, T>{ 
+    private int _extension_alfabeto = 256;
+    private Nodo _raiz;
+    private int _tamaño;
 
     private class Nodo {
-        int[] arreglo = new int[256];
-        K clave;
-        V valor;
+        int cantHijos;
+        T valor; 
+        Nodo[] hijos;
+        boolean finDePalabra;
 
-        Nodo padre;
-        Nodo[] hijos = new Nodo[256];
+        Nodo() {
+            this.valor = null;
+            this.cantHijos = 0;
+            this.finDePalabra = false;
+            this.hijos = null;
+        }
+       
+        Nodo crearHijo(char character) {
+            if (this.hijos == null) {
+                this.hijos = new Trie.Nodo[_extension_alfabeto];
+            }
+            Nodo nuevo = new Nodo();
+            // character - "a" castea a índices relativos a la posición que se le asigno a "a"
+            this.hijos[(int) character] = nuevo;
+            this.cantHijos ++;
+            return nuevo;
 
-        Nodo(K c, V v) {
-            K clave = c;
-            V valor = v;
-            padre = null;
+        }
+        boolean tieneHijo(char character){
+            if (this.hijos == null) {
+                return false;
+            }
+            else{
+                return this.hijos[(int) character] != null;
+            }
+        }
+        
+        T obtenerValor(){
+            return this.valor;
+        }
+        boolean terminaPalabra(){
+            return this.finDePalabra;
+        }
+        void terminarPalabra(){
+            this.finDePalabra = true;
+        }
+        void noTerminarPalabra(){
+            this.finDePalabra = false;
+        }
+        void asignarValor(T v){
+            this.valor = v;
+        }
+        
+    }
+
+    public Trie(){
+        this._raiz = new Nodo();
+    }
+
+    public void insertar(String clave, T valor){
+        Nodo nodo_actual = this._raiz;
+        for (int i=0; i < clave.length(); i++){
+            char character = clave.charAt(i);
+            if (nodo_actual.tieneHijo(character)){
+                nodo_actual = nodo_actual.hijos[(int) character];
+            }
+            else{
+                nodo_actual = nodo_actual.crearHijo(character);
+            }
+        }
+        // Solamente si la palabra no existía se suma al tamaño
+        if (!nodo_actual.terminaPalabra()){
+            this._tamaño ++; 
+        }
+        nodo_actual.terminarPalabra();
+        nodo_actual.asignarValor(valor);
+        return;
+    }
+    
+    public boolean pertenece(String clave){
+        Nodo nodo_actual = this._raiz;
+        for (int i=0; i < clave.length(); i++){
+            char character = clave.charAt(i);
+            if (nodo_actual.tieneHijo(character)){
+                nodo_actual = nodo_actual.hijos[(int) character];
+            }
+            else{
+                return false;
+            }
+        }
+        return nodo_actual.terminaPalabra();
+    }
+    
+    private Nodo obtenerNodo(String clave){
+        Nodo nodo_actual = this._raiz;
+        for (int i=0; i < clave.length(); i++){
+            char character = clave.charAt(i);
+            if (nodo_actual.tieneHijo(character)){
+                nodo_actual = nodo_actual.hijos[(int) character];
+            }
+            else{
+                return null;
+            }
+        }
+        if (nodo_actual.terminaPalabra()){
+            return nodo_actual;
+        }
+        else{
+            return null;
+        }
+    }
+    
+    public T obtener(String clave){
+        Nodo nodoObtenido = obtenerNodo(clave);
+        if (nodoObtenido == null){
+            return null;
+        }
+        else{
+            return nodoObtenido.obtenerValor();
         }
     }
 
-
-
-
-    /**
-     * Verifica si la clave existe
-     * 
-     */
-    public boolean pertenece(K clave);
-    
-    /**
-     * Inserta una par (clave, valor)
-     * Si existe lo pisa
-     * 
-     */
-    public void insertar(K clave, V valor);
-    
-    /**
-     * Devuelve el valor de la clave 
-     * Si no existe devuelve null
-     * 
-     */
-    public V obtener(K clave);
-
-    /**
-     * Elimina el par (clave, valor)
-     * Si no existe no hace nada
-     * TODO: verificar si necesitamos devolver el ítem borrado
-     */
-    public void eliminar(K clave);
-
-    /**
-     * Devuelve la cantidad de claves
-     * 
-     *  
-     */
-    public int tamaño();
+    public void eliminar(String clave){
+        Nodo nodoObtenido = obtenerNodo(clave);
+        if (nodoObtenido != null){ 
+            nodoObtenido.noTerminarPalabra();
+            nodoObtenido.asignarValor(null);
+            this._tamaño --;
+        }
+    }
+    public int tamaño(){
+        return this._tamaño;
+    }
 }
