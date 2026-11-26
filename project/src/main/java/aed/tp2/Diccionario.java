@@ -24,7 +24,6 @@ interface Diccionario <K, V> {
     /**
      * Elimina el par (clave, valor)
      * Si no existe no hace nada
-     * TODO: verificar si necesitamos devolver el ítem borrado
      */
     public void eliminar(K clave);
 

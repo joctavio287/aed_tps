@@ -10,7 +10,7 @@ public class AirMiles implements SistemaAirMiles {
     private Usuario acumulador;
     private Usuario canjeador;
     
-    private Trie<String, Promocion> promociones;
+    private Trie<Promocion> promociones;
     private ListaEnlazada<ParTransferidor> paresTransferidoresExclusivos; 
     private ArrayList<Handle<ParTransferidor>> handlesParesTransferidores;
 
@@ -26,7 +26,7 @@ public class AirMiles implements SistemaAirMiles {
     }
     
     public AirMiles() {
-        this.promociones = new Trie<String, Promocion>();
+        this.promociones = new Trie<Promocion>();
         iniciarPromocion("NoPromo", 1.0);
         this.ranking = new MaxHeap<Usuario>();
         this.usuarios = new ABB<Integer, Handle<Usuario>>();
@@ -104,7 +104,10 @@ public class AirMiles implements SistemaAirMiles {
         Handle<Usuario> handle_usuario = this.usuarios.obtener(id);
         Usuario usuario_modificado = handle_usuario.valor();
 
-        Promocion promocion = this.promociones.obtener(nombrePromo);
+        Promocion promocion = this.promociones.obtener(nombrePromo); 
+        if (promocion==null){
+            promocion = this.promociones.obtener("NoPromo");
+        }
         double factorP = promocion.factorP();
         double ganancia = distancia * factorCategoria(id) * factorP;
 
