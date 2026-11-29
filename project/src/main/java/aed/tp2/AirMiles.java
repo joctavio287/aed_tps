@@ -1,44 +1,43 @@
 package aed.tp2;
 import java.util.ArrayList;
+
 public class AirMiles implements SistemaAirMiles {
 
-    private ABB<Integer, Handle<Usuario>> usuarios; 
-    private MaxHeap<Usuario> ranking; 
+    private ListaEnlazada<ParTransferidor> _paresTransferidoresExclusivos; 
+    private ABB<Integer, Handle<Usuario>> _usuarios; 
+    private Trie<Promocion> _promociones;
+    private MaxHeap<Usuario> _ranking; 
+    private Usuario _acumulador;
+    private Usuario _canjeador;
     
-    private Usuario acumulador;
-    private Usuario canjeador;
-    
-    private Trie<Promocion> promociones;
-    private ListaEnlazada<ParTransferidor> paresTransferidoresExclusivos; 
 
     private void actualizarAcumulador(Usuario usuario_competidor){
-        if (acumulador==null||usuario_competidor.MillasTotales()>=acumulador.MillasTotales()){
-            this.acumulador = usuario_competidor;
+        if (this._acumulador==null||usuario_competidor.MillasTotales()>=this._acumulador.MillasTotales()){
+            this._acumulador = usuario_competidor;
         }
     }
     private void actualizarCanjeador(Usuario usuario_competidor){
-        if (canjeador==null||usuario_competidor.MillasCanjeadas()>=canjeador.MillasCanjeadas()){
-            this.canjeador = usuario_competidor;
+        if (this._canjeador==null||usuario_competidor.MillasCanjeadas()>=this._canjeador.MillasCanjeadas()){
+            this._canjeador = usuario_competidor;
         }
     }
     
     public AirMiles() {
-        this.promociones = new Trie<Promocion>();
+        this._promociones = new Trie<Promocion>();
         iniciarPromocion("NoPromo", 1.0);
-        this.ranking = new MaxHeap<Usuario>();
-        this.usuarios = new ABB<Integer, Handle<Usuario>>();
-        this.paresTransferidoresExclusivos = new ListaEnlazada<ParTransferidor>();
+        this._ranking = new MaxHeap<Usuario>();
+        this._usuarios = new ABB<Integer, Handle<Usuario>>();
+        this._paresTransferidoresExclusivos = new ListaEnlazada<ParTransferidor>();
 
-        
         // Los metodos de consulta ahora van a devolver 0 hasta que se llene de verdad
-        this.canjeador = new Usuario(0);
-        this.acumulador = new Usuario(0);
+        this._canjeador = new Usuario(0);
+        this._acumulador = new Usuario(0);
     }
 
     private Handle<Usuario> registrarUsuarioConOutput(int id) {
         Usuario usuario = new Usuario(id);
-        Handle<Usuario> handle_usuario = this.ranking.insertar(usuario);
-        usuarios.insertar(id, handle_usuario);
+        Handle<Usuario> handle_usuario = this._ranking.insertar(usuario);
+        this._usuarios.insertar(id, handle_usuario);
         actualizarAcumulador(usuario);
         actualizarCanjeador(usuario);
         return handle_usuario;
@@ -49,7 +48,7 @@ public class AirMiles implements SistemaAirMiles {
     }
 
     public void registrarUsuarioConReferidor(int id, int ref) {
-        Handle<Usuario> referidor = this.usuarios.obtener(ref);
+        Handle<Usuario> referidor = this._usuarios.obtener(ref);
         Usuario referidor_modificado = referidor.valor();
         referidor_modificado.sumarMillasDisponibles(500);
         referidor_modificado.sumarMillasTotales(500);
@@ -64,7 +63,7 @@ public class AirMiles implements SistemaAirMiles {
     }
     
     public String consultarCategoria(int id) {
-       double millasTotales = this.usuarios.obtener(id).valor().MillasTotales();
+       double millasTotales = this._usuarios.obtener(id).valor().MillasTotales();
        if (millasTotales>=1000000){
         return "Platino";
        }
@@ -97,12 +96,12 @@ public class AirMiles implements SistemaAirMiles {
     }
 
     public void acumularMillas(int id, double distancia, String nombrePromo) {
-        Handle<Usuario> handle_usuario = this.usuarios.obtener(id);
+        Handle<Usuario> handle_usuario = this._usuarios.obtener(id);
         Usuario usuario_modificado = handle_usuario.valor();
 
-        Promocion promocion = this.promociones.obtener(nombrePromo); 
+        Promocion promocion = this._promociones.obtener(nombrePromo); 
         if (promocion==null){
-            promocion = this.promociones.obtener("NoPromo");
+            promocion = this._promociones.obtener("NoPromo");
         }
         double factorP = promocion.factorP();
         double ganancia = distancia * factorCategoria(id) * factorP;
@@ -123,7 +122,7 @@ public class AirMiles implements SistemaAirMiles {
     }
 
     public void canjearMillas(int id, double cantidad) {
-        Handle<Usuario> handle_usuario = this.usuarios.obtener(id);
+        Handle<Usuario> handle_usuario = this._usuarios.obtener(id);
         Usuario usuario_modificado = handle_usuario.valor();
         if (usuario_modificado.MillasDisponibles()>=cantidad){
             usuario_modificado.sumarMillasDisponibles(-cantidad);
@@ -135,11 +134,11 @@ public class AirMiles implements SistemaAirMiles {
     }
 
     public double consultarSaldo(int id) {
-        return this.usuarios.obtener(id).valor().MillasDisponibles();
+        return this._usuarios.obtener(id).valor().MillasDisponibles();
     }
 
     public int[] rankingMillas(int n) {
-        ArrayList<Usuario> ranking_de_usuarios = ranking.nMejores(n);
+        ArrayList<Usuario> ranking_de_usuarios = this._ranking.nMejores(n);
         int m = ranking_de_usuarios.size();
         int[] ranking_de_IDs = new int[m];
         for (int i=0; i<m; i++){
@@ -149,16 +148,16 @@ public class AirMiles implements SistemaAirMiles {
     }
     
     public int elMasAcumulador() {
-        return this.acumulador.ID();
+        return this._acumulador.ID();
     }
 
     public int elMasCanjeador() {
-        return this.canjeador.ID();
+        return this._canjeador.ID();
     }
 
     public void transferirMillas(int origen, int destino, double cantidad) {
-        Handle<Usuario> handle_destino = this.usuarios.obtener(destino);
-        Handle<Usuario> handle_origen = this.usuarios.obtener(origen);
+        Handle<Usuario> handle_destino = this._usuarios.obtener(destino);
+        Handle<Usuario> handle_origen = this._usuarios.obtener(origen);
         Usuario destino_modificado = handle_destino.valor();
         Usuario origen_modificado = handle_origen.valor();
 
@@ -200,7 +199,7 @@ public class AirMiles implements SistemaAirMiles {
             ParTransferidor nuevo_par = new ParTransferidor(
                 destino_modificado, origen_modificado
             );
-            Handle<ParTransferidor> handle_nuevo = this.paresTransferidoresExclusivos.agregarAtras(
+            Handle<ParTransferidor> handle_nuevo = this._paresTransferidoresExclusivos.agregarAtras(
                 nuevo_par
             );
             destino_modificado.definirParTransferidor(handle_nuevo);
@@ -215,8 +214,8 @@ public class AirMiles implements SistemaAirMiles {
         }
     
     public int[][] paresTransferidoresExclusivos() {
-        Iterador<ParTransferidor> iterador = this.paresTransferidoresExclusivos.iterador();
-        int n = this.paresTransferidoresExclusivos.tamaño();
+        Iterador<ParTransferidor> iterador = this._paresTransferidoresExclusivos.iterador();
+        int n = this._paresTransferidoresExclusivos.tamaño();
         int[][] res = new int[n][2];
         int i = 0;
         while (iterador.haySiguiente()){
@@ -228,15 +227,15 @@ public class AirMiles implements SistemaAirMiles {
 
     public void iniciarPromocion(String nombre, double factor) {
         Promocion promoNueva = new Promocion(nombre, 0, factor, 0);
-        promociones.insertar(nombre, promoNueva);
+        this._promociones.insertar(nombre, promoNueva);
     }
 
     public void iniciarPromocionConTope(String nombre, double factor, double tope) {
         Promocion promoNueva = new Promocion(nombre, 0, factor, tope);
-        promociones.insertar(nombre, promoNueva);
+        this._promociones.insertar(nombre, promoNueva);
     }
 
     public void finalizarPromocion(String nombre) {
-        promociones.eliminar(nombre);
+        this._promociones.eliminar(nombre);
     }
 }
