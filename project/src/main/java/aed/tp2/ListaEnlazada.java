@@ -40,7 +40,7 @@ public class ListaEnlazada <T extends Comparable<T>>{
 
         public boolean equals(Handle<T> handle_a_comparar){
             int comparacion = this.valor().compareTo(handle_a_comparar.valor());
-            if (comparacion==0){
+            if (comparacion==0){//TODO: volver para ver cómo hacerlo
                 return true;
             }
             else{
@@ -153,11 +153,12 @@ public class ListaEnlazada <T extends Comparable<T>>{
         return _primero.dato;
     }
     
-    public void eliminar(int i) {
+    public T eliminar(int i) {
         Nodo actual = _primero;
         for (int j = 0; j < i; j++) {
             actual = actual.sig;
         }
+        T valor = actual.dato; 
         if (i == 0) {
             _primero = actual.sig;
         } else {
@@ -169,6 +170,7 @@ public class ListaEnlazada <T extends Comparable<T>>{
             actual.sig.prev = actual.prev;
         }
         _longitud--;
+        return valor;
     }
 
     private void eliminarNodo(Nodo nodo) {

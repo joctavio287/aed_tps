@@ -22,10 +22,5 @@ interface ColaDePrioridad <T>{
      */
     public Handle<T> eliminarMaximo();
 
-    /**
-     * Ubica el elemento respetando el orden de prioridad
-     * 
-     * 
-     */
     
 }
