@@ -37,5 +37,19 @@ class ParTransferidor implements Comparable<ParTransferidor> {
         arreglo[1] = this.usuario2.ID();
         return arreglo;
     }
+    public void eliminarPar(){
+        this.usuario1.cambiarYaNoPuedeEstarEnPares();
+        this.usuario2.cambiarYaNoPuedeEstarEnPares();
+        
+        Handle<ParTransferidor> handle_1 = this.usuario1.obtenerHandle();
+        if (handle_1!=null){
+            this.usuario1.obtenerHandle().eliminar();
+        }
+        // Una vez eliminado un usuario, hay que forzar que el otro Handle
+        // sea null, porque eso es lo que garantiza que se pueda "borrar"
+        // dos veces
+        this.usuario1.definirParTransferidor(null);
+        this.usuario2.definirParTransferidor(null);
+    }
 
 }

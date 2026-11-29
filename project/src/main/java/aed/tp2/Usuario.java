@@ -23,10 +23,15 @@ class Usuario implements Comparable<Usuario>{
     public boolean yaNoPuedeEstarEnPares(){
         return this.yaNoPuedeEstarEnPares;
     }
-    public void eliminarParTransferidor(){
+    public void cambiarYaNoPuedeEstarEnPares(){
         this.yaNoPuedeEstarEnPares = true;
-        if (this.handleTransferidor!=null){
-            this.handleTransferidor.eliminar();    
+    }
+    public void eliminarParTransferidor(){
+        if (this.handleTransferidor==null){
+            this.cambiarYaNoPuedeEstarEnPares();
+        }
+        else{
+            this.handleTransferidor.valor().eliminarPar();
         }
         return;
     }
