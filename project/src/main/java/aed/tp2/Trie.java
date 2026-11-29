@@ -1,8 +1,5 @@
 package aed.tp2;
 
-//TODO: revisar que sea correcta la sintaxis de "implements"
-//TODO: revisar código interno para nombrar variables _variable variable_
-
 public class Trie <T> implements Diccionario<String, T>{ 
     private int _extension_alfabeto = 256;
     private Nodo _raiz;
@@ -83,20 +80,6 @@ public class Trie <T> implements Diccionario<String, T>{
         return;
     }
     
-    public boolean pertenece(String clave){
-        Nodo nodo_actual = this._raiz;
-        for (int i=0; i < clave.length(); i++){
-            char character = clave.charAt(i);
-            if (nodo_actual.tieneHijo(character)){
-                nodo_actual = nodo_actual.hijos[(int) character];
-            }
-            else{
-                return false;
-            }
-        }
-        return nodo_actual.terminaPalabra();
-    }
-    
     private Nodo obtenerNodo(String clave){
         Nodo nodo_actual = this._raiz;
         for (int i=0; i < clave.length(); i++){
@@ -133,8 +116,5 @@ public class Trie <T> implements Diccionario<String, T>{
             nodoObtenido.asignarValor(null);
             this._tamaño --;
         }
-    }
-    public int tamaño(){
-        return this._tamaño;
     }
 }

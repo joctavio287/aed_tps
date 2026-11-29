@@ -2,12 +2,6 @@ package aed.tp2;
 
 interface Diccionario <K, V> {
     /**
-     * Verifica si la clave existe
-     * 
-     */
-    public boolean pertenece(K clave);
-    
-    /**
      * Inserta una par (clave, valor)
      * Si existe lo pisa
      * 
@@ -26,11 +20,4 @@ interface Diccionario <K, V> {
      * Si no existe no hace nada
      */
     public void eliminar(K clave);
-
-    /**
-     * Devuelve la cantidad de claves
-     * 
-     *  
-     */
-    public int tamaño();
 } 

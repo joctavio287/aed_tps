@@ -26,10 +26,6 @@ public class ABB<K extends Comparable<K>, V> implements Diccionario<K, V> {
         _raiz = null;
         _cardinal = 0;
     }
-
-    public int tamaño() {
-        return this._cardinal;
-    }
     
     private Nodo buscarNodo(K clave_buscada){
         Nodo resultNodo = _raiz;
@@ -134,11 +130,6 @@ public class ABB<K extends Comparable<K>, V> implements Diccionario<K, V> {
                 nodoExistenteOPrevio.izq = nuevoNodo;
             }
         }
-    }
-
-    public boolean pertenece(K clave_buscada){
-        Nodo nodoCandidato = buscarNodo(clave_buscada);
-        return nodoCandidato!=null && clave_buscada.compareTo(nodoCandidato.clave)==0;
     }
 
     public V obtener(K clave_buscada){
