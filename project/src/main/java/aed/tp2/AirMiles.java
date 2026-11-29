@@ -216,7 +216,7 @@ public class AirMiles implements SistemaAirMiles {
     
     public int[][] paresTransferidoresExclusivos() {
         Iterador<ParTransferidor> iterador = this.paresTransferidoresExclusivos.iterador();
-        int n = this.paresTransferidoresExclusivos.longitud();
+        int n = this.paresTransferidoresExclusivos.tamaño();
         int[][] res = new int[n][2];
         int i = 0;
         while (iterador.haySiguiente()){
