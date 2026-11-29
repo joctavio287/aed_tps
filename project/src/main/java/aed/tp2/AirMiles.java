@@ -1,6 +1,5 @@
 package aed.tp2;
 import java.util.ArrayList;
-
 public class AirMiles implements SistemaAirMiles {
 
     private ABB<Integer, Handle<Usuario>> usuarios; 
@@ -109,8 +108,6 @@ public class AirMiles implements SistemaAirMiles {
         double ganancia = distancia * factorCategoria(id) * factorP;
 
         if (promocion.tope()!=0){
-            // Verifica si no aplica. En el caso de que se pase se aplica, 
-            // pero después se borra para siempre
             if (promocion.acumulado()+ganancia >= promocion.tope()){
                 finalizarPromocion(nombrePromo);
             }
@@ -120,7 +117,7 @@ public class AirMiles implements SistemaAirMiles {
         }
         usuario_modificado.sumarMillasDisponibles(ganancia);
         usuario_modificado.sumarMillasTotales(ganancia);
-        handle_usuario.modificar(usuario_modificado);// ACA
+        handle_usuario.modificar(usuario_modificado);
         actualizarAcumulador(usuario_modificado);
         
     }
@@ -169,6 +166,8 @@ public class AirMiles implements SistemaAirMiles {
         destino_modificado.sumarMillasDisponibles(cantidad);
         origen_modificado.sumarMillasDisponibles(-cantidad);
         origen_modificado.sumarMillasCanjeadas(cantidad);
+
+        // Actualización de ParesTransferidoresExclusivos
                 
         // True si se fueron de la lista
         boolean dft = destino_modificado.yaNoPuedeEstarEnPares();
@@ -176,8 +175,6 @@ public class AirMiles implements SistemaAirMiles {
 
         Handle<ParTransferidor> hd = destino_modificado.obtenerHandle();
         Handle<ParTransferidor> od = origen_modificado.obtenerHandle();
-        
-        //TODO: encapsular lo de abajo
         if (dft || oft){
             origen_modificado.eliminarParTransferidor();
             destino_modificado.eliminarParTransferidor();
@@ -210,77 +207,21 @@ public class AirMiles implements SistemaAirMiles {
             origen_modificado.definirParTransferidor(handle_nuevo);
         }
 
+        // Una vez modificados los handles de los usuarios, actualizamos el heap y más canj.
+        handle_destino.modificar(destino_modificado);
+        handle_origen.modificar(origen_modificado);
+        actualizarCanjeador(origen_modificado);
         return;
-        
-
-        // boolean inhabilitado_para_exclusividad  = (
-        //     origen_modificado.fuisteTransferidor() || destino_modificado.yaNoPuedeEstarEnPares()
-        // );
-        
-        // if (inhabilitado_para_exclusividad){
-        //     if (destino_modificado.indiceParTransferidor()!=-1){
-        //         handlesParesTransferidores.get(indice_destino).eliminar();
-        //         destino_modificado.definirIndiceParTransferidor(-1);
-        //     }
-        //     else if (origen_modificado.indiceParTransferidor()!=-1){
-        //         handlesParesTransferidores.get(indice_origen).eliminar();
-        //         origen_modificado.definirIndiceParTransferidor(-1);
-        //     }
-        //     origen_modificado.modificarTranferidor();
-        //     destino_modificado.modificarTranferidor();
-        //     handle_destino.modificar(destino_modificado);
-        //     handle_origen.modificar(origen_modificado);
-        //     return;
-        // }
-        // if (indice_destino!=indice_origen){
-        //     if (indice_destino==-1){
-        //         handlesParesTransferidores.get(indice_origen).eliminar();
-        //     }
-        //     else if (indice_origen==-1){
-        //         handlesParesTransferidores.get(indice_destino).eliminar();
-        //     }
-        //     else{
-        //         handlesParesTransferidores.get(indice_destino).eliminar();
-        //         handlesParesTransferidores.get(indice_origen).eliminar();
-        //     }
-        //     destino_modificado.definirIndiceParTransferidor(-1);
-        //     origen_modificado.definirIndiceParTransferidor(-1);
-        //     origen_modificado.modificarTranferidor();
-        //     destino_modificado.modificarTranferidor();
-        // }
-        // else if (indice_destino==indice_origen&&indice_destino==-1){
-        //         // Agregamos un par transferidor a la lista enlazada y al arreglo de handlees
-        //         Handle<ParTransferidor> info_transferidores = this.paresTransferidoresExclusivos.agregarAtras(
-        //             new ParTransferidor(origen_modificado, destino_modificado)
-        //         );
-        //         handlesParesTransferidores.add(info_transferidores);
-        //         int indice_handle = handlesParesTransferidores.size()-1;
-        //         destino_modificado.definirIndiceParTransferidor(indice_handle);
-        //         origen_modificado.definirIndiceParTransferidor(indice_handle);
-        //     }
-        // handle_destino.modificar(destino_modificado);
-        // handle_origen.modificar(origen_modificado);
-        // return;
-    }
+        }
     
     public int[][] paresTransferidoresExclusivos() {
+        Iterador<ParTransferidor> iterador = this.paresTransferidoresExclusivos.iterador();
         int n = this.paresTransferidoresExclusivos.longitud();
         int[][] res = new int[n][2];
-        ParTransferidor[] contenedor_pares = new ParTransferidor[n];
-        
-        for (int i=0; i<n;i++) {
-            ParTransferidor parT = this.paresTransferidoresExclusivos.eliminar(i);
-            int[] ids = parT.toArreglo();
-            contenedor_pares[i] = parT;
-            res[i] = ids;
-        }
-        for (int i=0; i<n;i++) {
-            Usuario[] parViejo = contenedor_pares[i].toTupla();
-            Handle<ParTransferidor> handle_nuevo = this.paresTransferidoresExclusivos.agregarAtras(
-                contenedor_pares[i]
-            );
-            parViejo[0].definirParTransferidor(handle_nuevo);
-            parViejo[1].definirParTransferidor(handle_nuevo);
+        int i = 0;
+        while (iterador.haySiguiente()){
+            res[i] = iterador.siguiente().toArreglo();
+            i ++;
         }
         return res;
     }
@@ -296,8 +237,6 @@ public class AirMiles implements SistemaAirMiles {
     }
 
     public void finalizarPromocion(String nombre) {
-        promociones.insertar(
-            nombre, new Promocion(nombre, 0, 1.0, 0)
-        );
+        promociones.eliminar(nombre);
     }
 }
