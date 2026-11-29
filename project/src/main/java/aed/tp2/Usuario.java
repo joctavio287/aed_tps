@@ -1,77 +1,77 @@
 package aed.tp2;
 
 class Usuario implements Comparable<Usuario>{
-    private int ID;
-    private double millasDisponibles;
-    private double millasCanjeadas;
-    private double millasTotales;
+    private int _ID;
+    private double _millasDisponibles;
+    private double _millasCanjeadas;
+    private double _millasTotales;
     
-    private Handle<ParTransferidor> handleTransferidor;
+    private Handle<ParTransferidor> _handleTransferidor;
     
     // imposibilidad de estar en transferidoresExclusivos ya sea porque estuve
     // o porque transferí a dos o mas que estaban en esta condicion
-    private boolean yaNoPuedeEstarEnPares;
+    private boolean _yaNoPuedeEstarEnPares;
 
     public Usuario(int ID){
-        this.ID = ID;
-        this.millasCanjeadas = 0;
-        this.millasDisponibles = 0;
-        this.millasTotales = 0;
-        this.handleTransferidor = null;
-        this.yaNoPuedeEstarEnPares = false;
+        this._ID = ID;
+        this._millasCanjeadas = 0;
+        this._millasDisponibles = 0;
+        this._millasTotales = 0;
+        this._handleTransferidor = null;
+        this._yaNoPuedeEstarEnPares = false;
     }
     public boolean yaNoPuedeEstarEnPares(){
-        return this.yaNoPuedeEstarEnPares;
+        return this._yaNoPuedeEstarEnPares;
     }
     public void cambiarYaNoPuedeEstarEnPares(){
-        this.yaNoPuedeEstarEnPares = true;
+        this._yaNoPuedeEstarEnPares = true;
     }
     public void eliminarParTransferidor(){
-        if (this.handleTransferidor==null){
+        if (this._handleTransferidor==null){
             this.cambiarYaNoPuedeEstarEnPares();
         }
         else{
-            this.handleTransferidor.valor().eliminarPar();
+            this._handleTransferidor.valor().eliminarPar();
         }
         return;
     }
     public void definirParTransferidor(Handle<ParTransferidor> handle_exclusivo){
-        this.handleTransferidor = handle_exclusivo;
+        this._handleTransferidor = handle_exclusivo;
         return;
     }
     public Handle<ParTransferidor> obtenerHandle(){
-        return this.handleTransferidor;
+        return this._handleTransferidor;
     }
 
     public double MillasDisponibles(){
-        return this.millasDisponibles;
+        return this._millasDisponibles;
     }
     public double MillasCanjeadas(){
-        return this.millasCanjeadas;
+        return this._millasCanjeadas;
     }
     public double MillasTotales(){
-        return this.millasTotales;
+        return this._millasTotales;
     }
     public int ID(){
-        return this.ID;
+        return this._ID;
     }
 
     public void sumarMillasDisponibles(double millas){
-        this.millasDisponibles+=millas;
+        this._millasDisponibles+=millas;
     }
     public void sumarMillasCanjeadas(double millas){
-        this.millasCanjeadas+=millas;
+        this._millasCanjeadas+=millas;
     }
     public void sumarMillasTotales(double millas){
-        this.millasTotales+=millas;
+        this._millasTotales+=millas;
     }
 
     @Override
     public int compareTo(Usuario otroUsuario){
-        if (this.millasDisponibles>otroUsuario.millasDisponibles){
+        if (this._millasDisponibles>otroUsuario.MillasDisponibles()){
             return 1;
         }
-        else if (this.millasDisponibles==otroUsuario.millasDisponibles){
+        else if (this._millasDisponibles==otroUsuario.MillasDisponibles()){
             return 0;
         }
         else{
@@ -90,7 +90,6 @@ class Usuario implements Comparable<Usuario>{
 			return false;
 		}
         Usuario UsuarioComparacion = (Usuario) otroUsuario;
-        return this.ID == UsuarioComparacion.ID;
+        return this._ID == UsuarioComparacion.ID();
     }
-
 }
