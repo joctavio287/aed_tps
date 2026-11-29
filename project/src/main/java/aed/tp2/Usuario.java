@@ -6,33 +6,38 @@ class Usuario implements Comparable<Usuario>{
     private double millasCanjeadas;
     private double millasTotales;
     
-    private int indiceHandleTransferidor;
+    private Handle<ParTransferidor> handleTransferidor;
     
     // imposibilidad de estar en transferidoresExclusivos ya sea porque estuve
     // o porque transferí a dos o mas que estaban en esta condicion
-    private boolean fuisteTransferidor;
+    private boolean yaNoPuedeEstarEnPares;
 
     public Usuario(int ID){
         this.ID = ID;
         this.millasCanjeadas = 0;
         this.millasDisponibles = 0;
         this.millasTotales = 0;
-        this.indiceHandleTransferidor = -1;
-        this.fuisteTransferidor = false;
+        this.handleTransferidor = null;
+        this.yaNoPuedeEstarEnPares = false;
     }
-    public boolean fuisteTransferidor(){
-        return this.fuisteTransferidor;
+    public boolean yaNoPuedeEstarEnPares(){
+        return this.yaNoPuedeEstarEnPares;
     }
-    public void modificarTranferidor(){
-        this.fuisteTransferidor = !this.fuisteTransferidor();
-    }
-    public int indiceParTransferidor(){
-        return this.indiceHandleTransferidor;
-    }
-    public void definirIndiceParTransferidor(int ind){
-        this.indiceHandleTransferidor = ind;
+    public void eliminarParTransferidor(){
+        this.yaNoPuedeEstarEnPares = true;
+        if (this.handleTransferidor!=null){
+            this.handleTransferidor.eliminar();    
+        }
         return;
     }
+    public void definirParTransferidor(Handle<ParTransferidor> handle_exclusivo){
+        this.handleTransferidor = handle_exclusivo;
+        return;
+    }
+    public Handle<ParTransferidor> obtenerHandle(){
+        return this.handleTransferidor;
+    }
+
     public double MillasDisponibles(){
         return this.millasDisponibles;
     }
