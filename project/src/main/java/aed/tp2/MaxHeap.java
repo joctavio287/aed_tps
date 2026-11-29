@@ -1,4 +1,6 @@
 package aed.tp2;
+import static java.lang.Math.min;
+
 import java.util.ArrayList;
 
 class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
@@ -36,9 +38,6 @@ class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
                 subir(indice_a_eliminar);
                 bajar(indice_a_eliminar);
             }
-            // Le asignamos un índice inexistente para que no se genere conflicto si 
-            // usamos el indice del hanfle borrado
-            this.indice = -1;
             return ;
         }
 
@@ -62,7 +61,7 @@ class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
         }
         
         public boolean equals(Handle<T> handle_a_comparar){
-            return this.valor() == handle_a_comparar.valor();
+            return this.valor().equals(handle_a_comparar.valor());
         }
 
         public String toString(){
@@ -124,12 +123,36 @@ class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
         subir(n);
         return handle_nuevo;
     };
-    
+
+    public ArrayList<T> makeRanking(int nMax){
+        int m = min(nMax, this.arreglo_handles.size());
+        ArrayList<HandleMH> contenedor_handles = new ArrayList<HandleMH>();
+        ArrayList<T> ranking = new ArrayList<T>();
+        for (int i=0; i<m; i++){
+            HandleMH handle = this.arreglo_handles.get(0);
+            handle.eliminar();
+            contenedor_handles.add(i, handle);
+            ranking.add(i, handle.valor());
+        }
+        // reinsertamos los elementos eliminados exactamente en el mismo orden
+        for (int i=m-1; i>=0; i--){
+            this.arreglo_handles.add(contenedor_handles.get(i));
+            subir(this.arreglo_handles.size()-1);
+        }
+        return ranking;
+    }
+
     public T maximo(){
+        if (this.arreglo_handles.isEmpty()) {
+            return null;
+        }
         return this.arreglo_handles.get(0).valor();
     };
 
     public Handle<T> eliminarMaximo(){
+        if (this.arreglo_handles.isEmpty()) {
+            return null;
+        }
         Handle<T> maximo = this.arreglo_handles.get(0);
         maximo.eliminar();
         return maximo;
