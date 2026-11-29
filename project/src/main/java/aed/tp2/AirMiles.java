@@ -139,7 +139,7 @@ public class AirMiles implements SistemaAirMiles {
     }
 
     public int[] rankingMillas(int n) {
-        ArrayList<Usuario> ranking_de_usuarios = ranking.makeRanking(n);
+        ArrayList<Usuario> ranking_de_usuarios = ranking.nMejores(n);
         int m = ranking_de_usuarios.size();
         int[] ranking_de_IDs = new int[m];
         for (int i=0; i<m; i++){

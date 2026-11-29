@@ -4,10 +4,10 @@ import static java.lang.Math.min;
 import java.util.ArrayList;
 
 class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
-    private ArrayList<HandleMH> arreglo_handles;
+    private ArrayList<HandleMH> _arreglo_handles;
 
     public MaxHeap() {
-        arreglo_handles = new ArrayList<HandleMH>();
+        _arreglo_handles = new ArrayList<HandleMH>();
     }
 
     private class HandleMH implements Handle<T>{
@@ -24,15 +24,15 @@ class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
         }
 
         public void eliminar(){
-            int n = MaxHeap.this.arreglo_handles.size();
+            int n = MaxHeap.this._arreglo_handles.size();
             int indice_a_eliminar = this.getIndice();
 
             if (indice_a_eliminar==n-1){
-                MaxHeap.this.arreglo_handles.remove(n-1);        
+                MaxHeap.this._arreglo_handles.remove(n-1);        
             }
             else{
                 intercambio(indice_a_eliminar, n-1);
-                MaxHeap.this.arreglo_handles.remove(n-1);        
+                MaxHeap.this._arreglo_handles.remove(n-1);        
                 // En verdad tiene que subir ó bajar, pero sea cual sea el caso
                 // la  operación complementaria es gratis (solo una comparación)
                 subir(indice_a_eliminar);
@@ -70,17 +70,16 @@ class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
     }
     
     private void intercambio(int indice1, int indice2){
-        HandleMH handle1 = this.arreglo_handles.get(indice1);
-        HandleMH handle2 = this.arreglo_handles.get(indice2);
-        this.arreglo_handles.set(indice1, handle2);
-        this.arreglo_handles.set(indice2, handle1);
+        HandleMH handle1 = this._arreglo_handles.get(indice1);
+        HandleMH handle2 = this._arreglo_handles.get(indice2);
+        this._arreglo_handles.set(indice1, handle2);
+        this._arreglo_handles.set(indice2, handle1);
         handle1.setIndice(indice2);
         handle2.setIndice(indice1);
     }
     private int comparacion(int indice1, int indice2){
-        return this.arreglo_handles.get(indice1).valor().compareTo(this.arreglo_handles.get(indice2).valor());
+        return this._arreglo_handles.get(indice1).valor().compareTo(this._arreglo_handles.get(indice2).valor());
     }
-
     private void subir(int indice_a_subir){
         // El índice del padre es siempre (indice_a_subir-1)/2
         while (indice_a_subir>0 && comparacion(indice_a_subir, (int) (indice_a_subir-1)/2)>0){
@@ -93,7 +92,7 @@ class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
         // Hacemos un while hasta llegar al borde del arreglo
         // si se rompe es porque tenía que bajar hasta abajo de todo
         // Los hijos de un nodo están en 2*indice_a_bajar+1 y 2*indice_a_bajar+2
-        int n = this.arreglo_handles.size();
+        int n = this._arreglo_handles.size();
 
         // Lo chequeamos con el hijo izquierdo para ver si tiene que baja o no
         // porque si lo hicieramos con el derecho la comparación con el izquierdo quedaría afuera
@@ -116,49 +115,39 @@ class MaxHeap <T extends Comparable<T>> implements ColaDePrioridad<T>{
     }
 
     public Handle<T> insertar(T elem){
-        int n = this.arreglo_handles.size();
+        int n = this._arreglo_handles.size();
 
         HandleMH handle_nuevo = new HandleMH(n, elem);
-        this.arreglo_handles.add(handle_nuevo);
+        this._arreglo_handles.add(handle_nuevo);
         subir(n);
         return handle_nuevo;
     };
 
-    public ArrayList<T> makeRanking(int nMax){
-        int m = min(nMax, this.arreglo_handles.size());
+    public ArrayList<T> nMejores(int nMax){
+        int m = min(nMax, this._arreglo_handles.size());
         ArrayList<HandleMH> contenedor_handles = new ArrayList<HandleMH>();
         ArrayList<T> ranking = new ArrayList<T>();
         for (int i=0; i<m; i++){
-            HandleMH handle = this.arreglo_handles.get(0);
+            HandleMH handle = this._arreglo_handles.get(0);
             handle.eliminar();
             contenedor_handles.add(i, handle);
             ranking.add(i, handle.valor());
         }
         // reinsertamos los elementos eliminados exactamente en el mismo orden
         for (int i=m-1; i>=0; i--){
-            this.arreglo_handles.add(contenedor_handles.get(i));
-            subir(this.arreglo_handles.size()-1);
+            this._arreglo_handles.add(contenedor_handles.get(i));
+            subir(this._arreglo_handles.size()-1);
         }
         return ranking;
     }
 
-    public T maximo(){
-        if (this.arreglo_handles.isEmpty()) {
-            return null;
-        }
-        return this.arreglo_handles.get(0).valor();
-    };
-
     public Handle<T> eliminarMaximo(){
-        if (this.arreglo_handles.isEmpty()) {
+        if (this._arreglo_handles.isEmpty()) {
             return null;
         }
-        Handle<T> maximo = this.arreglo_handles.get(0);
+        Handle<T> maximo = this._arreglo_handles.get(0);
         maximo.eliminar();
         return maximo;
     };
 
-    public int size(){
-        return this.arreglo_handles.size();
-    }
 }
