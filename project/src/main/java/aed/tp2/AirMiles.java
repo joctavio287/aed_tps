@@ -1,5 +1,4 @@
 package aed.tp2;
-import static java.lang.Math.min;
 import java.util.ArrayList;
 
 public class AirMiles implements SistemaAirMiles {
@@ -12,7 +11,6 @@ public class AirMiles implements SistemaAirMiles {
     
     private Trie<Promocion> promociones;
     private ListaEnlazada<ParTransferidor> paresTransferidoresExclusivos; 
-    private ArrayList<Handle<ParTransferidor>> handlesParesTransferidores;
 
     private void actualizarAcumulador(Usuario usuario_competidor){
         if (acumulador==null||usuario_competidor.MillasTotales()>=acumulador.MillasTotales()){
@@ -57,13 +55,12 @@ public class AirMiles implements SistemaAirMiles {
         referidor_modificado.sumarMillasDisponibles(500);
         referidor_modificado.sumarMillasTotales(500);
         actualizarAcumulador(referidor_modificado);
+        referidor.modificar(referidor_modificado);
         
         Handle<Usuario> handle_usuario = registrarUsuarioConOutput(id);
         Usuario usuario_modificado = handle_usuario.valor();
         usuario_modificado.sumarMillasDisponibles(500);
         usuario_modificado.sumarMillasTotales(500);
-        
-        referidor.modificar(referidor_modificado);
         handle_usuario.modificar(usuario_modificado);
     }
     
@@ -85,13 +82,13 @@ public class AirMiles implements SistemaAirMiles {
 
     private double factorCategoria(int id){
         String categoria = consultarCategoria(id);
-        if (categoria=="Platino"){
+        if (categoria.equals("Platino")){
             return 0.0;
         }
-        else if (categoria=="Oro"){
+        else if (categoria.equals("Oro")){
             return 2.0;
         }
-        else if (categoria=="Plata"){
+        else if (categoria.equals("Plata")){
             return 1.5;
         }
         else{
@@ -123,10 +120,7 @@ public class AirMiles implements SistemaAirMiles {
         }
         usuario_modificado.sumarMillasDisponibles(ganancia);
         usuario_modificado.sumarMillasTotales(ganancia);
-        handle_usuario.modificar(usuario_modificado);
-        //TODO: nos dimos cuenta que no actualizamos el ABB, habría que actualizarlo
-        // no llegamos a ver bien cómo hacerlo.
-        // Es la misma historia en todos los lugares donde se modifican los handles del heap
+        handle_usuario.modificar(usuario_modificado);// ACA
         actualizarAcumulador(usuario_modificado);
         
     }
@@ -148,19 +142,13 @@ public class AirMiles implements SistemaAirMiles {
     }
 
     public int[] rankingMillas(int n) {
-        Usuario[] contenedor_usuarios = new Usuario[n];
-        int[] res = new int[n];
-        int m = min(n, ranking.size());
-        
+        ArrayList<Usuario> ranking_de_usuarios = ranking.makeRanking(n);
+        int m = ranking_de_usuarios.size();
+        int[] ranking_de_IDs = new int[m];
         for (int i=0; i<m; i++){
-            Usuario usuario = ranking.eliminarMaximo().valor();
-            contenedor_usuarios[i] = usuario;
-            res[i] = usuario.ID();
+            ranking_de_IDs[i] = ranking_de_usuarios.get(i).ID();
         }
-        for (int i=0; i<m; i++){
-            ranking.insertar(contenedor_usuarios[i]);
-        }
-        return res;
+        return ranking_de_IDs;
     }
     
     public int elMasAcumulador() {
@@ -181,67 +169,118 @@ public class AirMiles implements SistemaAirMiles {
         destino_modificado.sumarMillasDisponibles(cantidad);
         origen_modificado.sumarMillasDisponibles(-cantidad);
         origen_modificado.sumarMillasCanjeadas(cantidad);
-        
-        int indice_destino = destino_modificado.indiceParTransferidor();
-        int indice_origen = origen_modificado.indiceParTransferidor();
+                
+        // True si se fueron de la lista
+        boolean dft = destino_modificado.yaNoPuedeEstarEnPares();
+        boolean oft = origen_modificado.yaNoPuedeEstarEnPares();
 
-        boolean inhabilitado_para_exclusividad  = (
-            origen_modificado.fuisteTransferidor() || destino_modificado.fuisteTransferidor()
-        );
+        Handle<ParTransferidor> hd = destino_modificado.obtenerHandle();
+        Handle<ParTransferidor> od = origen_modificado.obtenerHandle();
         
-        if (inhabilitado_para_exclusividad){
-            if (destino_modificado.indiceParTransferidor()!=-1){
-                handlesParesTransferidores.get(indice_destino).eliminar();
-                destino_modificado.definirIndiceParTransferidor(-1);
-            }
-            else if (origen_modificado.indiceParTransferidor()!=-1){
-                handlesParesTransferidores.get(indice_origen).eliminar();
-                origen_modificado.definirIndiceParTransferidor(-1);
-            }
-            origen_modificado.modificarTranferidor();
-            destino_modificado.modificarTranferidor();
-            handle_destino.modificar(destino_modificado);
-            handle_origen.modificar(origen_modificado);
-            return;
+        //TODO: encapsular lo de abajo
+        if (dft || oft){
+            origen_modificado.eliminarParTransferidor();
+            destino_modificado.eliminarParTransferidor();
         }
-        if (indice_destino!=indice_origen){
-            if (indice_destino==-1){
-                handlesParesTransferidores.get(indice_origen).eliminar();
-            }
-            else if (indice_origen==-1){
-                handlesParesTransferidores.get(indice_destino).eliminar();
+        // si los dos son exclusivos
+        else if (!(hd==null&&od==null)){
+            // ambos con alguien más (modifica 4 usuarios)
+            if (hd!=od){
+                origen_modificado.eliminarParTransferidor();
+                destino_modificado.eliminarParTransferidor();
             }
             else{
-                handlesParesTransferidores.get(indice_destino).eliminar();
-                handlesParesTransferidores.get(indice_origen).eliminar();
-            }
-            destino_modificado.definirIndiceParTransferidor(-1);
-            origen_modificado.definirIndiceParTransferidor(-1);
-            origen_modificado.modificarTranferidor();
-            destino_modificado.modificarTranferidor();
+                return;
+            }            
+        } 
+        // si uno de los dos es exclusivo con alguien más
+        else if (hd!=null||od!=null){
+            origen_modificado.eliminarParTransferidor();
+            destino_modificado.eliminarParTransferidor();
         }
-        else if (indice_destino==indice_origen&&indice_destino==-1){
-                // Agregamos un par transferidor a la lista enlazada y al arreglo de handlees
-                Handle<ParTransferidor> info_transferidores = this.paresTransferidoresExclusivos.agregarAtras(
-                    new ParTransferidor(origen_modificado, destino_modificado)
-                );
-                handlesParesTransferidores.add(info_transferidores);
-                int indice_handle = handlesParesTransferidores.size()-1;
-                destino_modificado.definirIndiceParTransferidor(indice_handle);
-                origen_modificado.definirIndiceParTransferidor(indice_handle);
-            }
-        handle_destino.modificar(destino_modificado);
-        handle_origen.modificar(origen_modificado);
+        // si ninguno es exclusivo con alguien más
+        else{
+            ParTransferidor nuevo_par = new ParTransferidor(
+                destino_modificado, origen_modificado
+            );
+            Handle<ParTransferidor> handle_nuevo = this.paresTransferidoresExclusivos.agregarAtras(
+                nuevo_par
+            );
+            destino_modificado.definirParTransferidor(handle_nuevo);
+            origen_modificado.definirParTransferidor(handle_nuevo);
+        }
+
         return;
+        
+
+        // boolean inhabilitado_para_exclusividad  = (
+        //     origen_modificado.fuisteTransferidor() || destino_modificado.yaNoPuedeEstarEnPares()
+        // );
+        
+        // if (inhabilitado_para_exclusividad){
+        //     if (destino_modificado.indiceParTransferidor()!=-1){
+        //         handlesParesTransferidores.get(indice_destino).eliminar();
+        //         destino_modificado.definirIndiceParTransferidor(-1);
+        //     }
+        //     else if (origen_modificado.indiceParTransferidor()!=-1){
+        //         handlesParesTransferidores.get(indice_origen).eliminar();
+        //         origen_modificado.definirIndiceParTransferidor(-1);
+        //     }
+        //     origen_modificado.modificarTranferidor();
+        //     destino_modificado.modificarTranferidor();
+        //     handle_destino.modificar(destino_modificado);
+        //     handle_origen.modificar(origen_modificado);
+        //     return;
+        // }
+        // if (indice_destino!=indice_origen){
+        //     if (indice_destino==-1){
+        //         handlesParesTransferidores.get(indice_origen).eliminar();
+        //     }
+        //     else if (indice_origen==-1){
+        //         handlesParesTransferidores.get(indice_destino).eliminar();
+        //     }
+        //     else{
+        //         handlesParesTransferidores.get(indice_destino).eliminar();
+        //         handlesParesTransferidores.get(indice_origen).eliminar();
+        //     }
+        //     destino_modificado.definirIndiceParTransferidor(-1);
+        //     origen_modificado.definirIndiceParTransferidor(-1);
+        //     origen_modificado.modificarTranferidor();
+        //     destino_modificado.modificarTranferidor();
+        // }
+        // else if (indice_destino==indice_origen&&indice_destino==-1){
+        //         // Agregamos un par transferidor a la lista enlazada y al arreglo de handlees
+        //         Handle<ParTransferidor> info_transferidores = this.paresTransferidoresExclusivos.agregarAtras(
+        //             new ParTransferidor(origen_modificado, destino_modificado)
+        //         );
+        //         handlesParesTransferidores.add(info_transferidores);
+        //         int indice_handle = handlesParesTransferidores.size()-1;
+        //         destino_modificado.definirIndiceParTransferidor(indice_handle);
+        //         origen_modificado.definirIndiceParTransferidor(indice_handle);
+        //     }
+        // handle_destino.modificar(destino_modificado);
+        // handle_origen.modificar(origen_modificado);
+        // return;
     }
     
     public int[][] paresTransferidoresExclusivos() {
         int n = this.paresTransferidoresExclusivos.longitud();
         int[][] res = new int[n][2];
+        ParTransferidor[] contenedor_pares = new ParTransferidor[n];
         
         for (int i=0; i<n;i++) {
-            int[] arreglo = this.paresTransferidoresExclusivos.obtener(i).toArreglo();
-            res[i] = arreglo;
+            ParTransferidor parT = this.paresTransferidoresExclusivos.eliminar(i);
+            int[] ids = parT.toArreglo();
+            contenedor_pares[i] = parT;
+            res[i] = ids;
+        }
+        for (int i=0; i<n;i++) {
+            Usuario[] parViejo = contenedor_pares[i].toTupla();
+            Handle<ParTransferidor> handle_nuevo = this.paresTransferidoresExclusivos.agregarAtras(
+                contenedor_pares[i]
+            );
+            parViejo[0].definirParTransferidor(handle_nuevo);
+            parViejo[1].definirParTransferidor(handle_nuevo);
         }
         return res;
     }
