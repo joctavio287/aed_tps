@@ -27,7 +27,7 @@ public class ABB<K extends Comparable<K>, V> implements Diccionario<K, V> {
         _cardinal = 0;
     }
     
-    private Nodo buscarNodo(K clave_buscada){
+    private Nodo buscarNodo(K clave_buscada){ // O(N) en el peor caso
         Nodo resultNodo = _raiz;
         while (resultNodo != null) {
             int comparacion = clave_buscada.compareTo(resultNodo.clave);
@@ -112,7 +112,7 @@ public class ABB<K extends Comparable<K>, V> implements Diccionario<K, V> {
             return;
         }
 
-        Nodo nodoExistenteOPrevio = buscarNodo(clave_insertada);
+        Nodo nodoExistenteOPrevio = buscarNodo(clave_insertada); // O(N) en el peor caso
 
         int comparacion = clave_insertada.compareTo(nodoExistenteOPrevio.clave);
         if (comparacion==0){
@@ -132,12 +132,12 @@ public class ABB<K extends Comparable<K>, V> implements Diccionario<K, V> {
         }
     }
 
-    public V obtener(K clave_buscada){
-        Nodo nodoCandidato = buscarNodo(clave_buscada);
+    public V obtener(K clave_buscada){  // O(N) en el peor caso
+        Nodo nodoCandidato = buscarNodo(clave_buscada); // O(N) en el peor caso
         if (nodoCandidato!=null && clave_buscada.compareTo(nodoCandidato.clave)==0){
             return nodoCandidato.valor;
         }
-        // solo cubri el caso en que el candidato no sea el buscado, ahí devuelve null en vez 
+        // solo cubrimos el caso en que el candidato no sea el buscado, ahí devuelve null en vez 
         // de  pasar algo mal silenciosamente
         else{
             return null;

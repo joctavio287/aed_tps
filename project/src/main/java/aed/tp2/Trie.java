@@ -62,7 +62,7 @@ public class Trie <T> implements Diccionario<String, T>{
 
     public void insertar(String clave, T valor){
         Nodo nodo_actual = this._raiz;
-        for (int i=0; i < clave.length(); i++){
+        for (int i=0; i < clave.length(); i++){ // O(|L|) peor caso 
             char character = clave.charAt(i);
             if (nodo_actual.tieneHijo(character)){
                 nodo_actual = nodo_actual.hijos[(int) character];
@@ -82,7 +82,7 @@ public class Trie <T> implements Diccionario<String, T>{
     
     private Nodo obtenerNodo(String clave){
         Nodo nodo_actual = this._raiz;
-        for (int i=0; i < clave.length(); i++){
+        for (int i=0; i < clave.length(); i++){ // O(|L|) peor caso 
             char character = clave.charAt(i);
             if (nodo_actual.tieneHijo(character)){
                 nodo_actual = nodo_actual.hijos[(int) character];
@@ -100,7 +100,7 @@ public class Trie <T> implements Diccionario<String, T>{
     }
     
     public T obtener(String clave){
-        Nodo nodoObtenido = obtenerNodo(clave);
+        Nodo nodoObtenido = obtenerNodo(clave); // O(|L|) peor caso 
         if (nodoObtenido == null){
             return null;
         }
@@ -110,7 +110,7 @@ public class Trie <T> implements Diccionario<String, T>{
     }
 
     public void eliminar(String clave){
-        Nodo nodoObtenido = obtenerNodo(clave);
+        Nodo nodoObtenido = obtenerNodo(clave); // O(|L|) peor caso 
         if (nodoObtenido != null){ 
             nodoObtenido.noTerminarPalabra();
             nodoObtenido.asignarValor(null);
